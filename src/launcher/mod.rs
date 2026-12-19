@@ -1,5 +1,6 @@
 pub mod cmux;
 pub mod ghostty;
+pub mod herdr;
 pub mod iterm;
 pub mod terminal_app;
 pub mod url;
@@ -30,6 +31,7 @@ pub enum Backend {
     GhosttyAppleScript,
     CmuxCli,
     CmuxSocket,
+    Herdr,
     Screen,
 }
 
@@ -65,7 +67,7 @@ pub enum LaunchError {
     Target(String),
     #[error("'{0}' is not a valid value for iTerm_version. Use 'stable' or 'nightly'.")]
     ITermVersion(String),
-    #[error("'{0}' is not a supported backend. Use terminal-app, iterm-stable, iterm-nightly, ghostty-open, ghostty-applescript, cmux-cli, cmux-socket, or screen.")]
+    #[error("'{0}' is not a supported backend. Use terminal-app, iterm-stable, iterm-nightly, ghostty-open, ghostty-applescript, cmux-cli, cmux-socket, herdr, or screen.")]
     Backend(String),
     #[error("'{0}' is not a supported strategy. Use default, workspace, socket, or applescript.")]
     Strategy(String),
@@ -146,6 +148,7 @@ fn resolve_backend(
             "ghostty-open" => Ok(Backend::GhosttyOpen),
             "cmux" | "cmux-cli" => Ok(Backend::CmuxCli),
             "cmux-socket" => Ok(Backend::CmuxSocket),
+            "herdr" => Ok(Backend::Herdr),
             "screen" | "virtual" => Ok(Backend::Screen),
             invalid => Err(LaunchError::Backend(invalid.to_string())),
         };
@@ -160,6 +163,8 @@ fn resolve_backend(
         Ok(Backend::GhosttyAppleScript)
     } else if terminal.contains("cmux") {
         Ok(Backend::CmuxCli)
+    } else if terminal.contains("herdr") {
+        Ok(Backend::Herdr)
     } else if terminal.contains("iterm") {
         Ok(Backend::ITerm {
             version: normalize_iterm_version(config.iterm_version.as_deref())?,
@@ -190,7 +195,8 @@ fn default_theme(config: &Config, backend: &Backend) -> String {
             | Backend::GhosttyOpen
             | Backend::GhosttyAppleScript
             | Backend::CmuxCli
-            | Backend::CmuxSocket => "basic".into(),
+            | Backend::CmuxSocket
+            | Backend::Herdr => "basic".into(),
         })
 }
 
@@ -340,6 +346,33 @@ mod tests {
             panic!("terminal expected")
         };
         assert_eq!(request.backend, Backend::GhosttyAppleScript);
+    }
+
+    #[test]
+    fn resolves_herdr_and_backend_precedence() {
+        let mut config = Config {
+            terminal: Some("Herdr".into()),
+            ..Config::default()
+        };
+        let mut host = host();
+        assert_eq!(
+            resolve_backend(&config, &host, &LaunchTarget::Tab),
+            Ok(Backend::Herdr)
+        );
+        config.backend = Some("herdr".into());
+        assert_eq!(
+            resolve_backend(&config, &host, &LaunchTarget::New),
+            Ok(Backend::Herdr)
+        );
+        host.backend = Some("terminal-app".into());
+        assert_eq!(
+            resolve_backend(&config, &host, &LaunchTarget::Tab),
+            Ok(Backend::TerminalApp)
+        );
+        assert_eq!(
+            resolve_backend(&config, &host, &LaunchTarget::Virtual),
+            Ok(Backend::Screen)
+        );
     }
 
     #[test]
