@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/philipbrembeck/shuttle/compare/v0.6.2...v0.7.0) (2026-12-19)
+
+
+### Features
+
+* add Herdr native app backend ([#34](https://github.com/philipbrembeck/shuttle/issues/34)) ([2f6a5c1](https://github.com/philipbrembeck/shuttle/commit/2f6a5c1c630010f8538a37c784f0d32b0eaae7f5))
+
 ## [0.6.2](https://github.com/philipbrembeck/shuttle/compare/v0.6.1...v0.6.2) (2026-06-05)
 
 
