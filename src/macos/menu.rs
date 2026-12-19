@@ -266,6 +266,7 @@ fn backend_to_str(backend: &Backend) -> String {
         Backend::GhosttyAppleScript => "ghostty-applescript".to_string(),
         Backend::CmuxCli => "cmux-cli".to_string(),
         Backend::CmuxSocket => "cmux-socket".to_string(),
+        Backend::Herdr => "herdr".to_string(),
         Backend::Screen => "screen".to_string(),
     }
 }

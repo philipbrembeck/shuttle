@@ -27,7 +27,7 @@ Use it for:
 
 - SSH shortcuts for servers and environments
 - Nested menus for teams, projects, or datacenters
-- Commands that should open in Terminal.app, iTerm, Ghostty, cmux, or background `screen`
+- Commands that should open in Terminal.app, iTerm, Ghostty, cmux, Herdr, or background `screen`
 - URLs such as dashboards, SSH URLs, or local files
 - Importing hosts from `~/.ssh/config`
 
@@ -141,7 +141,7 @@ hosts:
 | ----------------------- | ---------------------------------- | -------------------------------------------------- |
 | `editor`                | App used by the Configuration menu | `"default"`, `"nano"`, `"vi"`, etc.                |
 | `launch_at_login`       | Start Shuttle on login             | `true` / `false`                                   |
-| `terminal`              | Preferred terminal                 | `"Terminal.app"`, `"iTerm"`, `"Ghostty"`, `"cmux"` |
+| `terminal`              | Preferred terminal                 | `"Terminal.app"`, `"iTerm"`, `"Ghostty"`, `"cmux"`, `"Herdr"` |
 | `open_in`               | Default launch mode                | `"new"`, `"tab"`, `"current"`, `"virtual"`         |
 | `show_ssh_config_hosts` | Import SSH config hosts            | `true` / `false`                                   |
 | `backend`               | Explicit backend override          | See [Backends](#backends)                          |
@@ -230,6 +230,7 @@ The easiest way to choose a backend is the `terminal` key:
 { "terminal": "iTerm" }
 { "terminal": "Ghostty" }
 { "terminal": "cmux" }
+{ "terminal": "Herdr" }
 ```
 
 For precise control, use `backend` globally or per host.
@@ -242,6 +243,7 @@ For precise control, use `backend` globally or per host.
 | Ghostty AppleScript | `ghostty-applescript`           | Supports tabs/current windows; requires Ghostty 1.3+ and Automation permission |
 | cmux CLI            | `cmux-cli`                      | Sends commands to cmux workspaces/focused surfaces                             |
 | cmux socket         | `cmux-socket`                   | Uses cmux Unix socket JSON API                                                 |
+| Herdr               | `herdr`                         | New space or tab in a running Herdr instance; see [limitations](docs/terminal-backends.md) |
 | screen              | `screen`                        | Runs commands detached in the background                                       |
 
 ### Strategies

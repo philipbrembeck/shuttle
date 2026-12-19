@@ -31,6 +31,7 @@ pub fn execute(cmd: &str, backend: &str) {
         "iterm-nightly" => launch_iterm(&cmd, true, "new", "default profile"),
         "cmux-cli" => launch_cmux_cli(&cmd, "new", "shuttle"),
         "cmux-socket" => launch_cmux_socket(&cmd, "current", "shuttle"),
+        "herdr" => launch_herdr(&cmd, "new", "shuttle"),
         "screen" => launch_screen(&cmd, "shuttle"),
         // url: prefix injected by menu builder for URL commands
         url if url.starts_with("url:") => launch_url(&url["url:".len()..]),
@@ -48,6 +49,7 @@ fn execute_terminal_payload(cmd: &str, payload: &TerminalPayload) {
         "iterm-nightly" => launch_iterm(cmd, true, &payload.target, &payload.theme),
         "cmux-cli" => launch_cmux_cli(cmd, &payload.target, &payload.title),
         "cmux-socket" => launch_cmux_socket(cmd, &payload.target, &payload.title),
+        "herdr" => launch_herdr(cmd, &payload.target, &payload.title),
         "screen" => launch_screen(cmd, &payload.title),
         _ => launch_terminal_app(cmd, &payload.target, &payload.theme, &payload.title),
     }
@@ -244,6 +246,28 @@ fn launch_cmux_socket(cmd: &str, target: &str, title: &str) {
         };
         let payload = crate::launcher::cmux::socket_request(1, method, params);
         crate::launcher::cmux::send_socket_request(&path, &payload).ok();
+    }
+}
+
+// ── Herdr ────────────────────────────────────────────────────────────────────
+
+#[cfg(not(test))]
+fn launch_herdr(cmd: &str, target: &str, title: &str) {
+    let result = crate::launcher::herdr::default_binary()
+        .and_then(|binary| crate::launcher::herdr::command(&binary, cmd, target, title));
+    match result {
+        Ok(mut command) => {
+            // Wait off the menu thread; never retry after submitting a command.
+            std::thread::spawn(move || match command.output() {
+                Ok(output) if output.status.success() => {}
+                Ok(output) => eprintln!(
+                    "Herdr launch failed: {}",
+                    String::from_utf8_lossy(&output.stderr)
+                ),
+                Err(error) => eprintln!("Herdr launch failed: {error}"),
+            });
+        }
+        Err(error) => eprintln!("Herdr launch failed: {error}"),
     }
 }
 
